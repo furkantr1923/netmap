@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             x:Class="NetMap.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="20,6,20,24" Spacing="14" MaxWidth="820" HorizontalAlignment="Stretch">
+            <Border Classes="card" Padding="24">
+                <StackPanel Spacing="8" HorizontalAlignment="Center">
+                    <Image Source="/Assets/logo.png" Width="96" Height="96" />
+                    <TextBlock Text="NETMAP" FontSize="30" FontWeight="Black" LetterSpacing="4" HorizontalAlignment="Center" />
+                    <TextBlock Text="Network Discovery &amp; Analysis" Classes="caption" FontSize="14" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Version}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    <TextBlock Text="Geliştirici: Furkan" HorizontalAlignment="Center" FontWeight="SemiBold" />
+                    <Border Classes="badge" Background="#123524" HorizontalAlignment="Center" Margin="0,6,0,0" Padding="10,4">
+                        <TextBlock Text="Ücretsiz yazılım · Reklamsız · Hesap gerektirmez" Foreground="{StaticResource SuccessBrush}" FontSize="12" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="h2" Text="İnternet bağlantısını kontrol et" />
+                        <TextBlock Classes="caption" Text="Açıkken uygulama, internet erişimini yalnızca genel DNS sunucularına bağlantı deneyerek kontrol eder; veri gönderilmez. Yerel ağ keşfi bu ayardan etkilenmez." />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckInternet}" OnContent="" OffContent="" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="h2" Text="Gizlilik" />
+                    <ItemsControl ItemsSource="{Binding Privacy}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding StringFormat='✓  {0}'}" TextWrapping="Wrap" Margin="0,3" FontSize="13" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="h2">
+                        <Run Text="Platform sınırları — " /><Run Text="{Binding PlatformName}" />
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Limitations}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding StringFormat='•  {0}'}" TextWrapping="Wrap" Margin="0,3" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="caption" HorizontalAlignment="Center" TextAlignment="Center"
+                       Text="Üretici bilgileri IEEE OUI kayıtlarından (oui-data, BSD-2) alınır. Arayüz: Avalonia UI (MIT)." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

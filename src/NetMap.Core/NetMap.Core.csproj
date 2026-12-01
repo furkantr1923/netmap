@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NetMap.Core: Arayüzden tamamen bağımsız ağ keşif motoru.
+    Windows, Android ve test projeleri bu kütüphaneyi kullanır.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NetMap.Core</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- IEEE OUI üretici veritabanı (sıkıştırılmış, çevrimdışı çalışır) -->
+    <EmbeddedResource Include="Resources\oui.tsv.gz" LogicalName="NetMap.Core.oui.tsv.gz" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetMap.Core.Tests" />
+  </ItemGroup>
+</Project>

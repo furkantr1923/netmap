@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             xmlns:v="using:NetMap.Views"
+             x:Class="NetMap.Views.DevicesView"
+             x:DataType="vm:DevicesViewModel">
+    <DockPanel Margin="20,6,20,0">
+        <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+            <TextBox Text="{Binding SearchText}" Watermark="İsim, IP, üretici veya MAC ile ara…" />
+            <Grid ColumnDefinitions="*,Auto">
+                <WrapPanel>
+                    <Button Classes="segment" Classes.selected="{Binding IsFilterAll}" Content="Tümü" Command="{Binding SelectFilterCommand}" CommandParameter="Tümü" />
+                    <Button Classes="segment" Classes.selected="{Binding IsFilterOnline}" Content="Çevrimiçi" Command="{Binding SelectFilterCommand}" CommandParameter="Çevrimiçi" />
+                    <Button Classes="segment" Classes.selected="{Binding IsFilterNoResponse}" Content="Yanıt vermeyen" Command="{Binding SelectFilterCommand}" CommandParameter="Yanıt vermeyen" />
+                </WrapPanel>
+                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Summary}" VerticalAlignment="Center" />
+            </Grid>
+        </StackPanel>
+        <Panel>
+            <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="0,40">
+                <PathIcon Data="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h18v2H3v-2z" Width="40" Height="40" Foreground="{StaticResource BorderBrushNm}" />
+                <TextBlock Text="{Binding EmptyText}" Classes="caption" HorizontalAlignment="Center" TextAlignment="Center" />
+            </StackPanel>
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Filtered}" Margin="0,0,0,20">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DeviceItemViewModel">
+                            <Button Classes="row" Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).OpenDeviceCommand}" CommandParameter="{Binding}">
+                                <v:DeviceRow />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
+</UserControl>

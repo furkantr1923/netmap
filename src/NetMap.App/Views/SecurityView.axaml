@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             xmlns:v="using:NetMap.Views"
+             x:Class="NetMap.Views.SecurityView"
+             x:DataType="vm:SecurityViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="20,6,20,24" Spacing="14">
+            <ItemsControl>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Classes="card" Margin="0,0,10,0">
+                    <StackPanel Spacing="4"><TextBlock Classes="label" Text="YÜKSEK" /><TextBlock Classes="value" Text="{Binding HighCount}" Foreground="{StaticResource DangerBrush}" /></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="0,0,10,0">
+                    <StackPanel Spacing="4"><TextBlock Classes="label" Text="ORTA" /><TextBlock Classes="value" Text="{Binding MediumCount}" Foreground="{StaticResource WarningBrush}" /></StackPanel>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="4"><TextBlock Classes="label" Text="DÜŞÜK" /><TextBlock Classes="value" Text="{Binding LowCount}" Foreground="{StaticResource AccentBrush}" /></StackPanel>
+                </Border>
+            </ItemsControl>
+
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="h2" Text="Güvenlik kontrolü" />
+                    <TextBlock Classes="caption" Text="Kontrol, bulunan çevrimiçi cihazlarda yalnızca riskli olabilecek sınırlı sayıda portu (Telnet, FTP, RDP, VNC, SMB, web paneli…) hız sınırıyla dener. Hiçbir cihaza giriş veya istismar denemesi yapılmaz. Kanıt bulunmayan durumlarda tehdit gösterilmez." />
+                    <Button Classes="primary" HorizontalAlignment="Stretch" Content="{Binding RunText}" Command="{Binding RunAuditCommand}" />
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" IsVisible="{Binding IsRunning}" />
+                    <TextBlock Classes="caption" Text="{Binding Status}" />
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Findings}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FindingViewModel">
+                        <Border Classes="card" Margin="0,0,0,10" BorderBrush="{Binding RiskBrush}" BorderThickness="4,1,1,1">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
+                                    <Border Grid.Column="1" Classes="badge" BorderBrush="{Binding RiskBrush}" BorderThickness="1" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding RiskText}" FontSize="11" FontWeight="Bold" Foreground="{Binding RiskBrush}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock TextWrapping="Wrap" FontSize="13"><Run Text="Tespit: " FontWeight="SemiBold" /><Run Text="{Binding Situation}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" FontSize="13"><Run Text="Neden önemli: " FontWeight="SemiBold" /><Run Text="{Binding Why}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" FontSize="13"><Run Text="Risk: " FontWeight="SemiBold" /><Run Text="{Binding Explanation}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource CyanBrush}"><Run Text="Öneri: " FontWeight="SemiBold" /><Run Text="{Binding Recommendation}" /></TextBlock>
+                                <TextBlock Classes="caption" Text="{Binding CertaintyText}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             x:Class="NetMap.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource BgBrush}">
+    <Grid x:Name="Root" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*,Auto">
+
+        <!-- Masaüstü: sol menü -->
+        <Border Grid.RowSpan="3" Width="232" IsVisible="{Binding IsWide}"
+                Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushNm}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="6,0,0,26">
+                    <Image Source="/Assets/logo.png" Width="38" Height="38" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="NETMAP" FontSize="19" FontWeight="Black" LetterSpacing="2" />
+                        <TextBlock Text="Network Discovery &amp; Analysis" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Classes="caption" Margin="8,0" Text="Ücretsiz · Reklamsız · Çevrimdışı" />
+                <ItemsControl ItemsSource="{Binding NavItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NavItem">
+                            <Button Classes="nav" Classes.selected="{Binding IsSelected}" Margin="0,0,0,4"
+                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).NavigateCommand}"
+                                    CommandParameter="{Binding Page}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{Binding Icon}" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}" />
+                                    <TextBlock Text="{Binding Title}" FontSize="14" Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Üst başlık -->
+        <Border Grid.Column="1" Padding="20,14,20,6">
+            <Grid ColumnDefinitions="Auto,Auto,*">
+                <Button Classes="secondary" IsVisible="{Binding CanGoBack}" Command="{Binding GoBackCommand}" Margin="0,0,12,0" Padding="10,6">
+                    <PathIcon Data="M15.4 5.4L14 4l-8 8 8 8 1.4-1.4L8.8 12z" Width="16" Height="16" />
+                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsCompact}" Margin="0,0,12,0">
+                    <Image Source="/Assets/logo.png" Width="30" Height="30" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="h1" Text="{Binding PageTitle}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Sayfa içeriği -->
+        <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding CurrentPage}" />
+
+        <!-- Telefon: alt gezinme çubuğu -->
+        <Border Grid.Row="2" Grid.ColumnSpan="2" IsVisible="{Binding IsCompact}"
+                Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushNm}" BorderThickness="0,1,0,0" Padding="4,4,4,6">
+            <ItemsControl ItemsSource="{Binding NavItems}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NavItem">
+                        <Button Classes="tab" Classes.selected="{Binding IsSelected}"
+                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).NavigateCommand}"
+                                CommandParameter="{Binding Page}">
+                            <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                <PathIcon Data="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                <TextBlock Text="{Binding Title}" FontSize="10" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{Binding $parent[Button].Foreground}" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+    </Grid>
+</UserControl>

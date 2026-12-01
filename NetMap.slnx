@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetMap.Core/NetMap.Core.csproj" />
+    <Project Path="src/NetMap.App/NetMap.App.csproj" />
+    <Project Path="src/NetMap.Desktop/NetMap.Desktop.csproj" />
+    <Project Path="src/NetMap.Android/NetMap.Android.csproj">
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetMap.Core.Tests/NetMap.Core.Tests.csproj" />
+  </Folder>
+</Solution>

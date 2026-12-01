@@ -1,0 +1,17 @@
+NETMAP 1.0.0 — Network Discovery & Analysis
+Geliştirici: Furkan · Ücretsiz yazılım · Reklamsız
+
+KULLANIM (kurulumsuz / portable)
+  NETMAP.exe dosyasına çift tıklayın. .NET kurulumu gerekmez, yönetici yetkisi gerekmez.
+
+İLK AÇILIŞTA "Windows bilgisayarınızı korudu" UYARISI ÇIKARSA
+  Uygulama dijital sertifikayla imzalı olmadığı için SmartScreen uyarı verebilir.
+  "Ek bilgi" > "Yine de çalıştır" ile açabilirsiniz.
+
+WI-FI ADI GÖRÜNMÜYORSA (Windows 11 24H2 ve sonrası)
+  Ayarlar > Gizlilik ve güvenlik > Konum > "Masaüstü uygulamalarının konumunuza
+  erişmesine izin ver" seçeneğini açın. Ağ taraması bu izin olmadan da çalışır.
+
+GİZLİLİK
+  Hesap yok, reklam yok, telemetri yok. Tarama sonuçları kaydedilmez; uygulama
+  kapanınca silinir. Yalnızca bağlı olduğunuz yerel ağ taranır.

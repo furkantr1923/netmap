@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             xmlns:m="using:NetMap.Core.Models"
+             x:Class="NetMap.Views.ToolsView"
+             x:DataType="vm:ToolsViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="20,6,20,24" Spacing="14">
+            <WrapPanel>
+                <Button Classes="segment" Classes.selected="{Binding IsPing}" Content="Ping" Command="{Binding SelectPingCommand}" />
+                <Button Classes="segment" Classes.selected="{Binding IsDns}" Content="DNS sorgusu" Command="{Binding SelectDnsCommand}" />
+                <Button Classes="segment" Classes.selected="{Binding IsTrace}" Content="Traceroute" Command="{Binding SelectTraceCommand}" />
+                <Button Classes="segment" Classes.selected="{Binding IsPort}" Content="Port kontrolü" Command="{Binding SelectPortCommand}" />
+            </WrapPanel>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="caption" Text="{Binding ToolDescription}" />
+                    <TextBox Text="{Binding Target}" Watermark="{Binding TargetWatermark}" />
+                    <StackPanel Spacing="6" IsVisible="{Binding IsPort}">
+                        <TextBlock Classes="label" Text="PORTLAR (ör. 22,80,443 veya 8000-8100 — en fazla 1024)" />
+                        <TextBox Text="{Binding PortSpec}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Classes="primary" HorizontalAlignment="Stretch" Content="{Binding RunText}" Command="{Binding RunCommand}" />
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" IsVisible="{Binding IsRunning}" IsIndeterminate="{Binding !IsPort}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="notice" IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="13" />
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding OpenPorts.Count}">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="h2" Text="Açık portlar" />
+                    <ItemsControl ItemsSource="{Binding OpenPorts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:PortResult">
+                                <Grid ColumnDefinitions="70,*" Margin="0,4">
+                                    <Border Classes="badge" Background="#123524" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Port}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding ServiceName}" />
+                                        <TextBlock Text="{Binding Banner}" Classes="caption" IsVisible="{Binding Banner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding Output.Count}">
+                <ItemsControl ItemsSource="{Binding Output}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="mono" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

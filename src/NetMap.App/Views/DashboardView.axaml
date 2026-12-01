@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             xmlns:v="using:NetMap.Views"
+             x:Class="NetMap.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="20,6,20,24" Spacing="14">
+
+            <!-- Ağ başlığı -->
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="52" Height="52" CornerRadius="14" Background="{StaticResource AccentGradient}">
+                        <PathIcon Data="M12 18a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM2 8.5a14.5 14.5 0 0 1 20 0l-1.5 1.5a12.4 12.4 0 0 0-17 0L2 8.5zm3.5 3.5a9.5 9.5 0 0 1 13 0L17 13.5a7.4 7.4 0 0 0-10 0L5.5 12zm3.5 3.5a4.5 4.5 0 0 1 6 0l-1.5 1.5a2.4 2.4 0 0 0-3 0L9 15.5z"
+                                  Width="26" Height="26" Foreground="White" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="{Binding NetworkName}" FontSize="20" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Ellipse Width="9" Height="9" Fill="{Binding ConnectionBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ConnectionText}" Classes="caption" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="secondary" Command="{Binding RefreshNetworkCommand}" ToolTip.Tip="Ağ bilgilerini yenile" VerticalAlignment="Center">
+                        <PathIcon Data="M17.6 6.4A8 8 0 1 0 19.7 14h-2.1a6 6 0 1 1-1.4-6.2L13 11h7V4z" Width="16" Height="16" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- İzin uyarısı -->
+            <Border Classes="notice warn" IsVisible="{Binding HasPermissionNotice}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding PermissionNotice}" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="primary" Padding="14,8" Margin="12,0,0,0" Content="İzin ver" Command="{Binding RequestPermissionCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Özet kartları -->
+            <ItemsControl>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).SummaryColumns}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Classes="card" Margin="0,0,10,10">
+                    <StackPanel Spacing="6"><TextBlock Classes="label" Text="YEREL IP" /><TextBlock Classes="value" Text="{Binding LocalIp}" /></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="0,0,10,10">
+                    <StackPanel Spacing="6"><TextBlock Classes="label" Text="ROUTER IP" /><TextBlock Classes="value" Text="{Binding RouterIp}" /></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="0,0,10,10">
+                    <StackPanel Spacing="6"><TextBlock Classes="label" Text="BULUNAN CİHAZ" /><TextBlock Classes="value" Text="{Binding DeviceCount}" Foreground="{StaticResource CyanBrush}" /></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="0,0,10,10">
+                    <StackPanel Spacing="6"><TextBlock Classes="label" Text="ERİŞİLEBİLİR" /><TextBlock Classes="value" Text="{Binding OnlineCount}" Foreground="{StaticResource SuccessBrush}" /></StackPanel>
+                </Border>
+            </ItemsControl>
+
+            <!-- Tarama -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <Button Classes="primary scan" HorizontalAlignment="Stretch" Content="{Binding ScanButtonText}" Command="{Binding ScanCommand}" />
+                    <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" IsVisible="{Binding IsScanning}" />
+                    <TextBlock Text="{Binding StatusText}" Classes="caption" HorizontalAlignment="Center" TextAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- Bilgilendirmeler -->
+            <ItemsControl ItemsSource="{Binding Notices}" IsVisible="{Binding HasNotices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Border Classes="notice" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Data="M12 2a10 10 0 1 0 0.001 0zm0 2a8 8 0 1 1-0.001 0zM11 10h2v7h-2v-7zm0-4h2v2h-2V6z" Width="16" Height="16" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12.5" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Ağ ayrıntıları + internet -->
+            <ItemsControl>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DetailColumns}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Classes="card" Margin="0,0,10,10">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="h2" Text="Ağ bilgileri" />
+                        <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                            <TextBlock Classes="caption" Text="Alt ağ maskesi" />
+                            <TextBlock Grid.Column="1" Text="{Binding SubnetText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="1" Classes="caption" Text="Yerel ağ aralığı" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding RangeText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="2" Classes="caption" Text="DNS sunucuları" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DnsText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="3" Classes="caption" Text="Ağ arayüzü" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding InterfaceText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="4" Classes="caption" Text="Wi-Fi güvenliği" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SecurityText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="5" Classes="caption" Text="Sinyal" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SignalText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" Margin="0,0,10,10">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="h2" Text="İnternet bağlantısı" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse Width="10" Height="10" Fill="{Binding InternetBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding InternetText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Classes="caption" Text="{Binding InternetNote}" />
+                        <TextBlock Classes="caption" Text="Not: Ağ keşfi yalnızca yerel ağda çalışır; internet bağlantısı gerektirmez." />
+                    </StackPanel>
+                </Border>
+            </ItemsControl>
+
+            <!-- Cihaz listesi -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Classes="h2" Text="Bulunan cihazlar" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="secondary" Content="Ağ haritası" Command="{Binding OpenMapCommand}" Margin="0,0,8,0" />
+                        <Button Grid.Column="2" Classes="secondary" Content="Tümü" Command="{Binding OpenDevicesCommand}" />
+                    </Grid>
+                    <StackPanel IsVisible="{Binding ShowEmptyDevices}" Spacing="6" Margin="0,18" HorizontalAlignment="Center">
+                        <PathIcon Data="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm16 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM4 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm16 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
+                                  Width="40" Height="40" Foreground="{StaticResource BorderBrushNm}" />
+                        <TextBlock Text="Henüz tarama yapılmadı" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Classes="caption" Text="AĞI TARA ile ağınızdaki cihazları bulun." HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Devices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DeviceItemViewModel">
+                                <Button Classes="row" Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).OpenDeviceCommand}" CommandParameter="{Binding}">
+                                    <v:DeviceRow />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

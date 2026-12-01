@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             xmlns:c="using:NetMap.Controls"
+             x:Class="NetMap.Views.MapView"
+             x:DataType="vm:MapViewModel">
+    <Grid Margin="20,6,20,16" RowDefinitions="*,Auto">
+        <Border Classes="card" Padding="0" ClipToBounds="True">
+            <Panel>
+                <c:NetworkMapControl Devices="{Binding Devices}" Selected="{Binding Selected}" />
+                <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                    <PathIcon Data="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm16 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM4 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm16 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
+                              Width="52" Height="52" Foreground="{StaticResource BorderBrushNm}" />
+                    <TextBlock Text="Harita için önce ağı tarayın" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <Button Classes="primary" Content="Panele git" Command="{Binding GoScanCommand}" HorizontalAlignment="Center" />
+                </StackPanel>
+                <!-- Açıklama -->
+                <StackPanel Orientation="Horizontal" Spacing="14" Margin="14" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="9" Height="9" Fill="{StaticResource SuccessBrush}" /><TextBlock Classes="caption" Text="Çevrimiçi" /></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="9" Height="9" Fill="{StaticResource WarningBrush}" /><TextBlock Classes="caption" Text="Yanıt vermiyor" /></StackPanel>
+                </StackPanel>
+            </Panel>
+        </Border>
+
+        <!-- Seçili cihaz paneli -->
+        <Border Grid.Row="1" Classes="card" Margin="0,12,0,0" IsVisible="{Binding HasSelection}">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource Surface2Brush}">
+                    <PathIcon Data="{Binding Selected.Icon}" Width="22" Height="22" Foreground="{StaticResource CyanBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Selected.DisplayName}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Selected.Subtitle}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption" TextWrapping="NoWrap">
+                        <Run Text="MAC: " /><Run Text="{Binding Selected.MacText}" /><Run Text="   ·   Ping: " /><Run Text="{Binding Selected.PingText}" />
+                    </TextBlock>
+                </StackPanel>
+                <Button Grid.Column="2" Classes="primary" Content="Detaylar" Command="{Binding OpenDetailCommand}" Padding="14,8" VerticalAlignment="Center" />
+                <Button Grid.Column="3" Classes="secondary" Content="✕" Command="{Binding ClearSelectionCommand}" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,188 @@
+NETMAP — NASIL YAPILDI?
+Network Discovery & Analysis · Geliştirici: Furkan · Sürüm 1.0.0
+=====================================================================
+
+Bu dosya "Bu uygulamayı nasıl yaptın?" sorusuna adım adım cevap verir.
+Mülakatta, sunumda veya GitHub'da projeyi anlatırken kullanabilirsin.
+
+
+1) KISA ÖZET (30 saniyede anlatım)
+---------------------------------------------------------------------
+NETMAP, bağlı olduğum Wi-Fi ağındaki cihazları bulan ve haritasını çıkaran
+bir uygulama. C# ve .NET 10 ile yazdım. Arayüzü Avalonia UI ile tek kod
+tabanından hem Windows'a hem Android'e çıkardım. Ağ keşif motorunu
+arayüzden tamamen ayrı bir kütüphane olarak tasarladım; Windows ve Android
+arasındaki farkları "platform servisleri" ile çözdüm. Proje 90 otomatik
+testle doğrulanıyor.
+
+
+2) TEKNOLOJİ SEÇİMİ VE NEDENLERİ
+---------------------------------------------------------------------
+- C# + .NET 10 (LTS): Uzun destekli, hızlı, async/await ile ağ işlemlerine çok uygun.
+- Avalonia UI 12: Windows ve Android'i tek arayüz koduyla destekler.
+  Neden .NET MAUI değil? MAUI'nin Windows sürümü yalnızca Windows'ta
+  derlenebiliyor. Avalonia ile Windows EXE'yi ve Android APK'yı aynı
+  yerden derleyip test edebildim. İkisi de C#, XAML ve MVVM kullanır.
+- MVVM + CommunityToolkit.Mvvm: Ekran (View) ile mantık (ViewModel) ayrı;
+  [ObservableProperty] ve [RelayCommand] ile tekrar eden kod yok.
+- Dependency Injection (Microsoft.Extensions.DependencyInjection):
+  Her platform kendi servisini "takar". Test ederken sahte servis takılır.
+- SQLite KULLANILMADI: Ürün tarama geçmişi tutmuyor (gizlilik kuralı).
+  Gereksiz bağımlılık eklememek bilinçli bir karardı.
+
+
+3) KATMANLI MİMARİ (en önemli tasarım kararı)
+---------------------------------------------------------------------
+  NetMap.Core     → Ağ motoru. Hiçbir arayüz kodu yok. Testlerin hedefi.
+  NetMap.App      → Ortak arayüz: ekranlar, ViewModel'ler, ağ haritası çizimi.
+  NetMap.Desktop  → Windows giriş noktası + Windows'a özel servisler.
+  NetMap.Android  → Android giriş noktası + Android'e özel servisler.
+
+Core içinde "platform arayüzleri" var (INetworkInfoProvider,
+INeighborTableProvider, IActiveAddressResolver, IPermissionService...).
+Windows ve Android bunları kendi API'leriyle uyguluyor. Böylece platform
+farkları tek bir sınıfa zorla sıkıştırılmadı.
+
+
+4) AĞ KEŞFİ NASIL ÇALIŞIYOR? (adım adım)
+---------------------------------------------------------------------
+ 1. Ağ bilgisi okunur: IP, alt ağ maskesi, ağ geçidi, DNS, SSID.
+ 2. Taranacak aralık hesaplanır. Ağ çok büyükse (ör. /16) kontrolsüz
+    tarama yapılmaz, yalnızca cihazın bulunduğu /22 bloğu (1022 adres)
+    taranır.
+ 3. Her adres için sırayla:
+    a) ICMP ping → yanıt varsa çevrimiçi, gecikme ve TTL kaydedilir.
+    b) (Windows) SendARP → ping'i engelleyen cihazlar da ARP'ye yanıt
+       vermek zorundadır, böylece onlar da bulunur.
+    c) TCP yoklama → 80, 443, 445, 22, 62078... portlarına bağlanmayı dener.
+       İlginç nokta: "bağlantı reddedildi" (RST) yanıtı bile cihazın
+       açık olduğunu kanıtlar.
+    Bu işlemler aynı anda en fazla 64 (telefonda 32) adreste yapılır;
+    her işlemin zaman aşımı var ve kullanıcı iptal edebilir.
+ 4. Aynı anda arka planda dinleme yapılır:
+    - mDNS (Bonjour): Telefonlar, Chromecast, yazıcılar, Apple cihazlar
+      kendilerini tanıtır ("_googlecast._tcp", "_ipp._tcp" gibi).
+    - SSDP/UPnP: TV'ler ve router'lar yanıt verir; açıklama XML'inden
+      model ve üretici okunur.
+ 5. ARP tablosu okunur → MAC adresleri.
+ 6. Zenginleştirme: NetBIOS (Windows bilgisayar adları) ve ters DNS.
+ 7. MAC adresinin ilk 3 baytından (OUI) üretici bulunur. Bunun için
+    IEEE veritabanını (~55.000 kayıt) sıkıştırıp uygulamaya gömdüm,
+    internet gerekmiyor.
+ 8. Sınıflandırıcı cihaz türünü puanlar (aşağıda).
+
+DNS/mDNS ve NetBIOS paketlerini hazır kütüphane kullanmadan, protokol
+belgelerine (RFC 1035, 6762, 1002) göre kendim ayrıştırdım.
+
+
+5) CİHAZ TÜRÜ NASIL TAHMİN EDİLİYOR?
+---------------------------------------------------------------------
+Puanlama sistemi kullandım. Her kanıtın bir ağırlığı var:
+  - "_ipp._tcp" servisi yayınlıyor → Yazıcı (+4)
+  - Apple model kimliği "iPhone14,2" → Telefon (+5)
+  - Üretici "Hikvision" → Kamera (+3)
+  - Adı "DESKTOP-..." → Bilgisayar (+3), işletim sistemi Windows
+  - Rastgele MAC kullanıyor → Telefon (+2)
+En yüksek puan kazanır. Puana göre etiket: 4 ve üzeri "Yüksek olasılık",
+altı "Tahmin". Kanıt yoksa "Tespit edilemedi" yazar. Detay ekranında
+tahminin NEDENİ gösterilir. Bilgi asla uydurulmaz.
+
+
+6) WINDOWS'A ÖZEL KISIMLAR
+---------------------------------------------------------------------
+- SSID ve Wi-Fi güvenlik türü: Windows WLAN API (wlanapi.dll) ile.
+- ARP tablosu: GetIpNetTable (iphlpapi.dll).
+- Etkin ARP isteği: SendARP.
+- Bu yerel çağrılar için .NET'in LibraryImport (P/Invoke) özelliğini kullandım.
+- Windows 11 24H2 SSID için konum izni istiyor. Uygulama bunu algılıyor,
+  kullanıcıya açıklıyor ve "İzin ver" ile doğrudan ayar sayfasını açıyor.
+- Paketleme: tek dosya EXE (.NET kurulumu gerektirmez) + NSIS ile Türkçe
+  kurulum sihirbazı (Setup.exe, yönetici yetkisi gerekmez).
+
+
+7) ANDROID'E ÖZEL KISIMLAR
+---------------------------------------------------------------------
+- Ağ bilgileri: ConnectivityManager + LinkProperties (VPN açıkken bile
+  gerçek Wi-Fi ağı seçilir).
+- SSID: WifiManager. Android kuralı gereği konum izni gerekir; uygulama
+  izni gerekçesiyle ister, reddedilirse çökmez ve nedenini açıklar.
+- mDNS yanıtları için tarama süresince MulticastLock alınır, sonra bırakılır.
+- Android 10+ ARP tablosunu kapattığı için MAC adresleri okunamaz.
+  Bunu gizlemek yerine kullanıcıya teknik sınır olarak açıkladım.
+- Root izni istenmez. APK, arm64/arm/x86_64 destekli ve imzalıdır.
+
+
+8) GÜVENLİK VE SORUMLULUK
+---------------------------------------------------------------------
+- Port kontrolü yalnızca bağlı olunan yerel alt ağdaki adreslere izin
+  verir (TargetPolicy). İnternetteki bir IP'ye port kontrolü yapılamaz.
+- Hız sınırı: saniyede en fazla 100 bağlantı, aynı anda 16 bağlantı,
+  en fazla 1024 port. Sadece bağlantı denenir, istismar yoktur.
+- Güvenlik paneli yalnızca kanıta dayanır: şifresiz Wi-Fi, WEP, Telnet,
+  FTP, RDP, VNC, UPnP gibi durumlar risk seviyesi, nedeni, açıklaması
+  ve önerisiyle gösterilir. Açık port tek başına açık sayılmaz.
+
+
+9) GİZLİLİK VE PERFORMANS
+---------------------------------------------------------------------
+- Hesap, reklam, telemetri yok. Sonuçlar yalnızca bellekte; kapanınca silinir.
+- Günlük kayıtlarında IP/MAC adresleri otomatik maskelenir.
+- Sürekli tarama veya arka plan işi yok. Uygulama kapanırken tüm işlemler
+  tek bir iptal sinyaliyle durdurulur.
+- Tüm zaman aşımı ve limitler tek bir sınıfta (NetMapDefaults): kodda
+  "magic number" yok.
+- Ağ haritası animasyonsuz, yalnızca veri değişince yeniden çiziliyor.
+  Olay abonelikleri ekrandan çıkınca bırakılıyor (bellek sızıntısı yok).
+
+
+10) TESTLER — NE TEST EDİLDİ, NE EDİLEMEDİ?
+---------------------------------------------------------------------
+Otomatik (90 test, hepsi başarılı):
+  - Alt ağ hesapları, büyük ağ sınırlaması
+  - MAC biçimleri, rastgele MAC, OUI üretici araması
+  - DNS/mDNS paket ayrıştırma (isim sıkıştırma, bozuk paket)
+  - SSDP, NetBIOS, ARP ayrıştırma
+  - Sınıflandırıcı ve güvenlik analizi kuralları
+  - Port listesi ve "yalnızca yerel ağ" kuralı
+  - Gerçek soketlerle port kontrolü, TCP yoklama, ping
+  - Sahte servislerle uçtan uca tarama, tarama İPTALİ, Wi-Fi YOKKEN açılış,
+    Android ARP kısıtı, ağ geçidi yanıt vermediğinde davranış
+
+Elle (gerçek ağda):
+  - Masaüstü uygulaması gerçek bir ağda açıldı, tarandı (253 adres ~6 sn),
+    harita, detay, ping, port kontrolü, güvenlik kontrolü ve telefon
+    düzeni denendi; README'deki ekran görüntüleri bu çalışmadan.
+
+Dürüst not — geliştirme ortamında yapılamayanlar:
+  - Windows EXE ve Setup derlendi ve dosya yapısı doğrulandı; ancak
+    geliştirme ortamı Linux olduğu için gerçek bir Windows'ta
+    çalıştırılması kullanıcı tarafında yapılmalıdır.
+  - APK derlendi, imzası ve izinleri doğrulandı; emülatör desteği
+    olmadığı için gerçek telefonda deneme kullanıcı tarafında yapılmalıdır.
+
+
+11) KULLANILAN TEKNOLOJİLER (liste)
+---------------------------------------------------------------------
+C# 14 · .NET 10 LTS · Avalonia UI 12.2 · CommunityToolkit.Mvvm 8.4
+Microsoft.Extensions.DependencyInjection 10 · xUnit · NSIS 3
+Windows API: wlanapi.dll, iphlpapi.dll · Android API 24–36
+Protokoller: ICMP, TCP, ARP, mDNS (RFC 6762/6763), SSDP/UPnP, NetBIOS (RFC 1002), DNS (RFC 1035)
+
+
+12) MÜLAKATTA SORULABİLECEK SORULAR VE KISA CEVAPLAR
+---------------------------------------------------------------------
+S: Neden ping yetmiyor?
+C: Windows bilgisayarlar ve birçok telefon ping'i engeller. Bu yüzden
+   ARP, TCP yoklama, mDNS ve SSDP ile birlikte çok yöntemli keşif yaptım.
+
+S: Android'de neden MAC göremiyorsun?
+C: Android 10'dan itibaren işletim sistemi ARP tablosunu uygulamalara
+   kapattı. Uygulama bunu gizlemiyor, kullanıcıya açıklıyor.
+
+S: Uygulamanın arayüzü donmuyor mu?
+C: Tüm ağ işlemleri async/await ile arka planda; paralellik sınırlı,
+   ilerleme olayları kısıtlanarak arayüze gönderiliyor.
+
+S: Kodu nasıl test edilebilir yaptın?
+C: Motor arayüzden bağımsız ve tüm dış bağımlılıklar arayüz (interface).
+   Testlerde gerçek ağ yerine sahte servisler takılıyor.

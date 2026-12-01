@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetMap.ViewModels"
+             x:Class="NetMap.Views.DeviceRow"
+             x:DataType="vm:DeviceItemViewModel">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Width="42" Height="42" CornerRadius="21" Background="{StaticResource Surface2Brush}" VerticalAlignment="Center">
+            <Panel>
+                <PathIcon Data="{Binding Icon}" Width="20" Height="20" Foreground="{StaticResource TextBrush}" />
+                <Ellipse Width="11" Height="11" Fill="{Binding StatusBrush}" Stroke="{StaticResource SurfaceBrush}" StrokeThickness="2"
+                         HorizontalAlignment="Right" VerticalAlignment="Top" />
+            </Panel>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="2">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                <Border Classes="badge" Background="#1E3A5F" IsVisible="{Binding HasTag}" Padding="6,1">
+                    <TextBlock Text="{Binding Tag}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource CyanBrush}" />
+                </Border>
+            </StackPanel>
+            <TextBlock Text="{Binding Subtitle}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
+            <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" />
+            <TextBlock Text="{Binding PingText}" Classes="caption" HorizontalAlignment="Right" />
+        </StackPanel>
+    </Grid>
+</UserControl>
